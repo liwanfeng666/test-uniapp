@@ -25,7 +25,9 @@
 			<!-- 实时训练计时 -->
 			<view class="card timer-card">
 				<text class="timer-label">{{ timerLabel }}</text>
-				<text class="timer-value" :class="{ 'timer-value--warn': remaining <= 5 && remaining > 0, 'timer-value--done': remaining === 0 }">{{ timeText }}</text>
+				<text class="timer-value" :class="{ 'timer-value--warn': remaining <= 5 && remaining > 0, 'timer-value--done': remaining === 0 }">
+					{{ timeText }}
+				</text>
 				<view class="timer-actions">
 					<view class="reset-btn" @click="resetTimer">
 						<!-- 项目组件 uni-icons：refreshempty 重置 -->
@@ -33,7 +35,10 @@
 					</view>
 					<view class="start-btn" @click="toggleTimer">
 						<!-- 播放 / 暂停图标用 CSS 绘制 -->
-						<view v-if="running" class="icon-pause"><view class="bar"></view><view class="bar"></view></view>
+						<view v-if="running" class="icon-pause">
+							<view class="bar"></view>
+							<view class="bar"></view>
+						</view>
 						<view v-else class="icon-play"></view>
 						<text class="start-btn-text">{{ running ? '暂停' : (remaining === 0 ? '再来' : (started ? '继续' : '开始')) }}</text>
 					</view>
@@ -137,12 +142,16 @@
 	// 新版本优先用 getWindowInfo，老版本回退 getSystemInfoSync（Android / iOS 均可用）
 	const sys = uni.getWindowInfo ? uni.getWindowInfo() : uni.getSystemInfoSync()
 	const statusBarHeight = ref(sys.statusBarHeight || 0)
+	console.log("手机状态栏的高度:",statusBarHeight);
 	const navHeight = ref(52)
 	const capsuleGap = ref(16)
 	// #ifdef MP
 	try {
-		const menu = uni.getMenuButtonBoundingClientRect()
+		// 小程序（如微信小程序、抖音小程序等）开发里，“胶囊按钮”通常指的是小程序页面右上角固定悬浮的那个圆角矩形的系统按钮组
+		// 因为它是系统强制渲染、固定在右上角且不能被隐藏或随意遮挡的，自定义导航栏（navigationStyle: "custom"）时，通常需要获取它的位置信息，来让自己的标题栏或搜索框和它垂直对齐、并且避免内容被它挡住：
+		const menu = uni.getMenuButtonBoundingClientRect()		// menu:包含 top, bottom, left, right, width, height 的对象（单位 px）
 		navHeight.value = (menu.top - statusBarHeight.value) * 2 + menu.height
+		// sys.windowWidth:可使用窗口宽度
 		capsuleGap.value = sys.windowWidth - menu.left + 8 // 右侧给胶囊留出位置
 	} catch (e) {}
 	// #endif
@@ -153,8 +162,8 @@
 
 	// ---------- 课程与动作 ----------
 	const course = ref(null)
-	const currentIndex = ref(0)
 	const favorite = ref(false)
+	const currentIndex = ref(0)
 	const total = computed(() => course.value ? course.value.exercises.length : 0)
 	const exercise = computed(() => course.value.exercises[currentIndex.value])
 	const nextExercise = computed(() => course.value.exercises[currentIndex.value + 1] || null)
@@ -181,6 +190,7 @@
 	const clearTimer = () => {
 		if (timer) { clearInterval(timer); timer = null }
 	}
+	// 定时调用tick实现倒计时
 	const tick = () => {
 		const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000))
 		remaining.value = left
@@ -204,13 +214,13 @@
 		clearTimer()
 		running.value = false
 	}
-	const toggleTimer = () => (running.value ? pauseTimer() : startTimer())
 	const resetTimer = () => {
 		clearTimer()
 		running.value = false
 		started.value = false
 		remaining.value = exercise.value.seconds
 	}
+	const toggleTimer = () => (running.value ? pauseTimer() : startTimer())
 
 	// ---------- 记录数据 ----------
 	const weight = ref(0)
@@ -303,11 +313,14 @@
 	// Android 物理返回键 / 系统返回手势：训练中先确认
 	// （iOS 侧滑返回不会触发 onBackPress，已在 pages.json 用 popGesture: none 关闭）
 	onBackPress((options) => {
+		// 当返回是由代码主动调用uni.navigateBack()触发时，直接放行（不拦截），避免与编程式返回产生递归或死循环
 		if (options.from === 'navigateBack') return false
 		if (inProgress()) {
 			goBack()
+			// 返回 true 阻止页面直接出栈销毁,表示“我已处理，别退页面”
 			return true
 		}
+		// 不在 inProgress() 状态时放行，执行默认的页面返回逻辑
 		return false
 	})
 
