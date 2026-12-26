@@ -13,6 +13,19 @@
     },
     "pages": [
         // pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+        // 登录页作为启动页：已登录时由页面自动跳转到“训练” tab
+        {
+            "path": "pages/login/login",
+            "style": {
+                "navigationBarTitleText": "登录",
+                "navigationBarBackgroundColor": "#0B0B0B",
+                "navigationBarTextStyle": "white",
+                "backgroundColor": "#0B0B0B",
+                // 仅 H5 宽屏有效：登录页不显示顶部、左侧窗口
+                "topWindow": false,
+                "leftWindow": false
+            }
+        },
         {
             "path": "pages/tabBar/component/component",
             // style是对应页面的局部配置
@@ -371,6 +384,14 @@
                 "backgroundColor": "#0B0B0B"
             }
         }, {
+            "path": "pages/tabBar/mine/mine",
+            "style": {
+                "navigationBarTitleText": "我的",
+                "navigationBarBackgroundColor": "#0B0B0B",
+                "navigationBarTextStyle": "white",
+                "backgroundColor": "#0B0B0B"
+            }
+        }, {
             "path": "pages/train-play/train-play",
             "style": {
                 "navigationBarTitleText": "跟练",
@@ -378,10 +399,10 @@
                 "navigationBarTextStyle": "white",
                 "backgroundColor": "#0B0B0B",
                 "app-plus": {
-					// 关闭页面回弹:当你把页面滑动到最顶部继续往下拉，或者滑动到最底部继续往上推时，页面内容会被“拉过头”，露出顶部/底部背后的一块空白背景区域；
-					// 松手后，页面会像橡皮筋一样“弹”回原来的位置。设置 "bounce": "none" 后，页面滑到顶部或底部时就会直接停死（锁边），不会再被拉出空白区域，也不会有回弹动画。
+                    // 关闭页面回弹:当你把页面滑动到最顶部继续往下拉，或者滑动到最底部继续往上推时，页面内容会被“拉过头”，露出顶部/底部背后的一块空白背景区域；
+                    // 松手后，页面会像橡皮筋一样“弹”回原来的位置。设置 "bounce": "none" 后，页面滑到顶部或底部时就会直接停死（锁边），不会再被拉出空白区域，也不会有回弹动画。
                     "bounce": "none",
-					// 关闭侧滑返回手势
+                    // 关闭侧滑返回手势
                     "popGesture": "none"
                 }
             }
@@ -1422,8 +1443,8 @@
         "backgroundColor": "#F8F8F8",
         "list": [{
                 "pagePath": "pages/tabBar/train/train",
-                "iconPath": "/static/fitness/profile_unselected.png",
-                "selectedIconPath": "static/fitness/profile_selected.png",
+                "iconPath": "static/fitness/tab_workout_unselected.png",
+                "selectedIconPath": "static/fitness/tab_workout_selected.png",
                 "text": "训练"
             }, {
                 "pagePath": "pages/tabBar/component/component",
@@ -1442,10 +1463,11 @@
                 "selectedIconPath": "static/extuiHL.png",
                 "text": "扩展组件"
             }, {
-                "pagePath": "pages/tabBar/template/template",
-                "iconPath": "static/template.png",
-                "selectedIconPath": "static/templateHL.png",
-                "text": "模板"
+                // tabBar 最多 5 项，“我的”替换了演示用的“模板”（页面仍保留）
+                "pagePath": "pages/tabBar/mine/mine",
+                "iconPath": "static/fitness/tab_profile_unselected.png",
+                "selectedIconPath": "static/fitness/tab_profile_selected.png",
+                "text": "我的"
             }
         ]
     }

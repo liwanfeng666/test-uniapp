@@ -34,11 +34,14 @@
 	export default {
 		data() {
 			return {
+				// 路径片段 → pages.json 中 tabBar.list 的序号，调整 tabBar 顺序时要同步修改
 				selected: {
-					component: 0,
-					API: 1,
-					extUI: 2,
-					template: 3
+					train: 0,
+					'train-play': 0,
+					component: 1,
+					API: 2,
+					extUI: 3,
+					mine: 4
 				},
 				current: 0,
 				indexPage: [{
@@ -64,13 +67,12 @@
 					if (width >= 768) {
 						let path = newRoute.path
 						let comp
-						if (path === '/') {
-							comp = 'component'
-							path = '/pages/tabBar/component/component'
-						} else {
-							comp = path.split('/')[2]
-						}
-						this.current = this.selected[comp]
+						// '/' 是启动页（登录页），不对应任何演示 tab
+						if (path === '/') return
+						// /pages/tabBar/xxx/xxx 取 xxx，其他页面取 /pages/ 后的一段；不属于任何 tab 时不高亮
+						const parts = path.split('/')
+						comp = parts[2] === 'tabBar' ? parts[3] : parts[2]
+						this.current = comp in this.selected ? this.selected[comp] : -1
 						for (const item of this.indexPage) {
 							if (path === item.tabBar) {
 								uni.redirectTo({
@@ -91,8 +93,13 @@
 						uni.redirectTo({
 							url: item.index
 						})
+						return
 					}
 				}
+				// 训练、我的：没有对应的演示页，直接切换 tab
+				uni.switchTab({
+					url: activeTabBar
+				})
 			}
 		}
 	}

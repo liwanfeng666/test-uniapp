@@ -158,7 +158,8 @@
 
 	// uni-number-box 的 width 只接受 px 数字，按屏幕宽度计算，保证小屏 Android 也不溢出
 	// 屏宽 - 页面左右边距(24) - 卡片内边距(40) - 两列间距(14)，再减去两个按钮(36*2)和间隙
-	const stepperInputWidth = Math.max(40, Math.floor((sys.windowWidth - 24 - 40 - 14) / 2 - 72 - 6))
+	// 上限 120：H5 宽屏时窗口宽度包含左侧窗口，不限制会超出卡片
+	const stepperInputWidth = Math.min(120, Math.max(40, Math.floor((sys.windowWidth - 24 - 40 - 14) / 2 - 72 - 6)))
 
 	// ---------- 课程与动作 ----------
 	const course = ref(null)
@@ -301,7 +302,12 @@
 
 	let leaving = false
 	const inProgress = () => !leaving && (records.value.length > 0 || started.value)
-	const leave = () => { leaving = true; uni.navigateBack() }
+	// H5 刷新或直接打开网址、小程序从分享进入时没有上一页，此时回到“训练” tab
+	const leave = () => {
+		leaving = true
+		if (getCurrentPages().length > 1) uni.navigateBack()
+		else uni.switchTab({ url: '/pages/tabBar/train/train' })
+	}
 	const goBack = () => {
 		if (!inProgress()) return leave()
 		uni.showModal({
@@ -324,21 +330,24 @@
 		return false
 	})
 
+	// H5 依赖浏览器的 Wake Lock（需 https 或 localhost），不支持时会失败；忽略失败，不影响训练
+	const keepScreenOn = (on) => uni.setKeepScreenOn({ keepScreenOn: on, fail: () => {} })
+
 	// ---------- 生命周期 ----------
 	onLoad((query) => {
 		course.value = getCourseById(query.id)
 		if (!course.value) {
 			uni.showToast({ title: '课程不存在', icon: 'none' })
-			setTimeout(() => uni.navigateBack(), 800)
+			setTimeout(leave, 800)
 			return
 		}
 		goToIndex(0)
-		uni.setKeepScreenOn({ keepScreenOn: true }) // 跟练时保持屏幕常亮（Android / iOS）
+		keepScreenOn(true) // 跟练时保持屏幕常亮
 	})
 	onHide(() => running.value && pauseTimer()) // 切到后台自动暂停（iOS 后台会挂起 JS 定时器）
 	onUnload(() => {
 		clearTimer()
-		uni.setKeepScreenOn({ keepScreenOn: false })
+		keepScreenOn(false)
 	})
 </script>
 
@@ -367,6 +376,12 @@
 		top: 0;
 		left: 0;
 		right: 0;
+		/* H5 的 fixed 相对整个浏览器窗口，宽屏时要避开顶部、左侧窗口 */
+		/* #ifdef H5 */
+		top: var(--top-window-height);
+		left: var(--window-left);
+		right: var(--window-right);
+		/* #endif */
 		z-index: 10;
 		background-color: $bg;
 		border-bottom: 1px solid #1F1F22;
@@ -588,32 +603,33 @@
 		color: $text-sub;
 	}
 
-	/* 覆盖 uni-number-box 默认样式（组件样式未 scoped，加父类提高优先级即可） */
+	/* 覆盖 uni-number-box 默认样式：H5 / App 的页面样式默认隔离，需用 :deep() 才能作用到组件内部 */
 	.data-stepper.uni-numbox,
-	.data-stepper .uni-numbox {
+	.data-stepper :deep(.uni-numbox) {
 		height: 104rpx;
 		border-radius: 24rpx;
 		border: 2rpx solid $card-border;
 		background-color: #0B0B0B;
 		overflow: hidden;
+		justify-content: space-between;
 	}
 
-	.data-stepper .uni-numbox-btns {
+	.data-stepper :deep(.uni-numbox-btns) {
 		width: 36px;
 		padding: 0;
 	}
 
-	.data-stepper .uni-numbox--text {
+	.data-stepper :deep(.uni-numbox--text) {
 		font-size: 26px;
 		line-height: 26px;
 		color: $accent !important;
 	}
 
-	.data-stepper .uni-numbox--disabled {
+	.data-stepper :deep(.uni-numbox--disabled) {
 		color: #3A3A3E !important;
 	}
 
-	.data-stepper .uni-numbox__value {
+	.data-stepper :deep(.uni-numbox__value) {
 		height: 100%;
 		margin: 0;
 		font-size: 18px;

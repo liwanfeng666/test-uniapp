@@ -52,18 +52,20 @@
 			}, matched => {
 				this.isPC = matched
 				const pageUrl = this.$route.path
-				if (!pageUrl) return
+				// '/' 是启动页（登录页），由页面自己跳转
+				if (!pageUrl || pageUrl === '/') return
 				const pageName = this.$route.path.split('/')[4]
-				if (pageUrl === '/' || this.nav.includes(pageName)) {
-					const tabbarUrl = pageName ? (pageName === 'component' ? '/' : `/pages/tabBar/${pageName}/${pageName}`) : '/'
-					if (pageUrl === '/' || pageUrl === tabbarUrl) {
+				if (this.nav.includes(pageName)) {
+					const tabbarUrl = `/pages/tabBar/${pageName}/${pageName}`
+					if (pageUrl === tabbarUrl) {
 						uni.switchTab({
 							url: pageUrl,
 						})
 					}
 				} else {
+					// 用 fullPath 保留参数（如跟练页的 ?id=）
 					uni.reLaunch({
-						url: pageUrl
+						url: this.$route.fullPath
 					})
 				}
 			})
@@ -75,7 +77,9 @@
 				if (matched) {
 					const pageUrl = this.$route.path
 					const tabbarName = this.$route.path.split('/')[2]
-					const tabbarUrl = tabbarName && (tabbarName === 'component' ? '/' : `/pages/tabBar/${tabbarName}/${tabbarName}`)
+					// 只处理演示页；登录、训练等页面没有对应的演示 tab
+					if (!this.nav.includes(tabbarName)) return
+					const tabbarUrl = `/pages/tabBar/${tabbarName}/${tabbarName}`
 					uni.switchTab({
 						url: tabbarUrl,
 						success(e) {

@@ -6,7 +6,7 @@
 				<button @tap="navigateTo">跳转新页面，并传递数据</button>
 				<button @tap="navigateBack">返回上一页</button>
 				<button @tap="redirectTo">在当前页面打开</button>
-				<button @tap="switchTab">切换到模板选项卡</button>
+				<button @tap="switchTab">切换到扩展组件选项卡</button>
 				<button v-if="!hasLeftWin" @tap="reLaunch">关闭所有页面，打开首页</button>
 				<!-- #ifdef APP-PLUS -->
 				<button @tap="customAnimation">使用自定义动画打开页面</button>
@@ -54,7 +54,7 @@
 			},
 			switchTab() {
 				uni.switchTab({
-					url: '/pages/tabBar/template/template'
+					url: '/pages/tabBar/extUI/extUI'
 				});
 			},
 			reLaunch() {
