@@ -1,24 +1,51 @@
+<!--
+  页面布局说明（模板示例列表页）
+
+  整体自上而下排成一列，内容超出一屏时整页滚动：
+
+  uni-container                灰底容器，四周内边距 15px
+  ├─ uni-header-logo           ① 顶部 logo，水平居中（宽屏左侧栏中隐藏）
+  ├─ uni-hello-text            ② 说明文字 + 插件市场链接（宽屏左侧栏中隐藏）
+  └─ uni-panel × N             ③ 折叠面板列表，由 list 循环生成，面板间距 12px
+      ├─ uni-panel-h           面板标题行：左侧名称（flex: 1 撑满），右侧箭头
+      └─ uni-panel-c           展开后的子菜单，item.open 为 true 时才渲染
+          └─ uni-navigate-item 子菜单行：左侧名称（flex: 1 撑满），右侧箭头
+
+  两种使用场景，由 hasLeftWin 区分：
+  - 窄屏 / App / 小程序：作为独立页面，①②③ 全部显示
+  - H5 宽屏（≥768px）：被 windows/left-window.vue 引入，作为 350px 宽的左侧菜单，只显示 ③
+
+  样式来源：布局样式在 common/uni-nvue.css；pc-hide、left-win-active 在 common/uni.css
+  注意：App 端 nvue 是原生渲染，默认就是 flex 且纵向排列，所以横向的行要写 flex-direction: row
+-->
 <template>
     <view class="uni-container">
+        <!-- ① 顶部 logo：方形图片，水平居中 -->
         <view v-if="!hasLeftWin" class="uni-header-logo">
             <image class="uni-header-image" src="/static/templateIndex.png"></image>
         </view>
+        <!-- ② 说明文字和插件市场链接，与下方列表间隔 20px -->
         <view v-if="!hasLeftWin" class="uni-hello-text">
             <text class="hello-text">以下是部分模板示例，更多模板见插件市场：</text>
             <u-link class="hello-link" href="https://ext.dcloud.net.cn" :text="'https://ext.dcloud.net.cn'"
                 :inWhiteList="true"></u-link>
         </view>
-        <view :class="{'pc-hide': hideList.indexOf(item.url) !== -1  && hasLeftWin}" class="uni-panel"
-            v-for="(item, index) in list" :key="item.id">
+		
+        <!-- ③ 折叠面板：每个 item 一块；宽屏时 hideList 中的项用 pc-hide 隐藏 -->
+        <view :class="{'pc-hide': hideList.indexOf(item.url) !== -1 && hasLeftWin}" class="uni-panel" v-for="(item, index) in list" :key="item.id">
+            <!-- 面板标题行（横向）：有子菜单则点击展开/收起，没有则直接跳转；left-win-active 为宽屏时的当前项高亮 -->
             <view :class="{'left-win-active': leftWinActive === item.url  && hasLeftWin, 'uni-panel-h-on': item.open}"
                 class="uni-panel-h" @click="triggerCollapse(index, item.id)">
                 <text class="uni-panel-text">{{item.name}}</text>
-                <text class="uni-panel-icon uni-icon"
-                    :class="item.open  ? 'uni-panel-icon-on' : ''">{{item.pages ? '&#xe581;' : '&#xe470;'}}</text>
+                <!-- 字体图标：有子菜单用 e581，展开时旋转 180°；没有子菜单用 e470（与子菜单行相同） -->
+                <text class="uni-panel-icon uni-icon" :class="item.open  ? 'uni-panel-icon-on' : ''">{{item.pages ? '&#xe581;' : '&#xe470;'}}</text>
             </view>
+            <!-- 子菜单区域：紧接在标题行下方，展开时把后面的面板往下推 -->
             <view class="uni-panel-c" v-if="item.open ">
-                <view
-                    :class="{'left-win-active': leftWinActive === item2.url  && hasLeftWin, 'pc-hide': hideList.indexOf(item2.url) !== -1  && hasLeftWin}"
+                <!-- 子菜单行（横向）：行间用 1px 上边框分隔，点击进入示例页 -->
+                <view :class="{'left-win-active': leftWinActive === item2.url  
+								&& hasLeftWin, 'pc-hide': hideList.indexOf(item2.url) !== -1  
+								&& hasLeftWin}"
                     class="uni-navigate-item" v-for="(item2,key) in item.pages" :key="key" @click="goDetailPage(item2)">
                     <text class="uni-navigate-text">{{item2.name ? item2.name : item2}}</text>
                     <text class="uni-navigate-icon uni-icon">&#xe470;</text>
@@ -231,5 +258,6 @@
 </script>
 
 <style>
+    /* 本页没有单独写样式，布局样式都在这个公共文件里 */
     @import '../../../common/uni-nvue.css';
 </style>
